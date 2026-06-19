@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Asistensi Mengajar — SD Al-Islam Yogyakarta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A1A1A;
+    --deep:#0B3D2E;
+    --deep-2:#0E4D39;
+    --mid:#1F6B4D;
+    --gold:#C9A227;
+    --gold-soft:#E0C160;
+    --cream:#FAF6EC;
+    --cream-2:#F2ECDA;
+    --card:#FFFFFF;
+    --line:rgba(11,61,46,0.14);
+    --muted:#6B6759;
+    --shadow: 0 18px 40px -18px rgba(11,61,46,0.35);
+    --radius: 18px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Plus Jakarta Sans', sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Amiri', serif;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    font-size:0.72rem;
+    color:var(--gold);
+    font-weight:600;
+  }
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+
+  /* ===== Loading screen ===== */
+  #loader{
+    position:fixed;inset:0;background:var(--deep);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:18px;
+    z-index:9999;
+    transition:opacity .6s ease, visibility .6s ease;
+  }
+  #loader.hide{opacity:0;visibility:hidden;pointer-events:none;}
+  .loader-mark{
+    width:64px;height:64px;
+    border:3px solid rgba(201,162,39,0.25);
+    border-top-color:var(--gold);
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loader-text{
+    font-family:'Amiri', serif;
+    color:var(--cream);
+    font-size:1.1rem;
+    letter-spacing:0.02em;
+  }
+
+  /* ===== App shell ===== */
+  .app{
+    display:grid;
+    grid-template-columns:300px 1fr;
+    min-height:100vh;
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar{
+    background:linear-gradient(165deg, var(--deep) 0%, #06281d 100%);
+    color:var(--cream);
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+    padding:34px 26px 30px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+  }
+  .sidebar::-webkit-scrollbar{width:6px;}
+  .sidebar::-webkit-scrollbar-thumb{background:rgba(201,162,39,0.4);border-radius:10px;}
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding-bottom:22px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .brand img{
+    width:46px;height:46px;object-fit:contain;
+    background:#fff;
+    border-radius:10px;
+    padding:4px;
+  }
+  .brand-text{font-size:0.78rem;line-height:1.35;color:rgba(250,246,236,0.78);}
+  .brand-text strong{display:block;color:#fff;font-size:0.86rem;font-weight:700;}
+
+  .nav-list{display:flex;flex-direction:column;gap:3px;}
+  .nav-item{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    padding:10px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:0.86rem;
+    color:rgba(250,246,236,0.82);
+    transition:background .25s, color .25s;
+    border:1px solid transparent;
+  }
+  .nav-item .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    color:var(--gold-soft);
+    min-width:20px;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.06);color:#fff;}
+  .nav-item.active{
+    background:rgba(201,162,39,0.16);
+    border-color:rgba(201,162,39,0.4);
+    color:#fff;
+    font-weight:600;
+  }
+  .nav-sub{
+    margin-left:30px;
+    display:flex;flex-direction:column;gap:1px;
+    margin-bottom:4px;
+  }
+  .nav-sub-item{
+    font-size:0.76rem;
+    padding:6px 10px;
+    border-radius:8px;
+    color:rgba(250,246,236,0.58);
+    cursor:pointer;
+    transition:color .2s, background .2s;
+  }
+  .nav-sub-item:hover, .nav-sub-item.active{color:var(--gold-soft);background:rgba(255,255,255,0.04);}
+
+  .nav-game{
+    margin-top:6px;
+    background:linear-gradient(135deg, var(--gold) 0%, #a87f17 100%);
+    color:#1d1503;
+    border-radius:14px;
+    padding:16px;
+    cursor:pointer;
+    box-shadow:0 14px 28px -10px rgba(201,162,39,0.55);
+    transition:transform .25s ease;
+  }
+  .nav-game:hover{transform:translateY(-2px);}
+  .nav-game.active{outline:2px solid #fff;}
+  .nav-game .gtitle{font-weight:800;font-size:0.92rem;margin-bottom:3px;}
+  .nav-game .gsub{font-size:0.72rem;opacity:0.75;}
+
+  .sidebar-footer{
+    margin-top:auto;
+    font-size:0.68rem;
+    color:rgba(250,246,236,0.4);
+    border-top:1px solid rgba(255,255,255,0.1);
+    padding-top:16px;
+    line-height:1.6;
+  }
+
+  /* ===== Main content ===== */
+  .main{min-width:0;position:relative;}
+  .page{
+    display:none;
+    padding:64px 72px 100px;
+    max-width:980px;
+    margin:0 auto;
+    animation:fadeUp .55s ease both;
+  }
+  .page.active{display:block;}
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(14px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .folio{
+    font-family:'JetBrains Mono', monospace;
+    font-size:5.2rem;
+    line-height:1;
+    color:var(--gold);
+    opacity:0.85;
+    font-weight:600;
+    margin-bottom:-6px;
+  }
+  .kicker{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    font-size:0.78rem;
+    color:var(--mid);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .page h1.title{
+    font-size:2.6rem;
+    margin:0 0 6px;
+    color:var(--deep);
+    line-height:1.15;
+  }
+  .subtitle{
+    font-size:1.05rem;
+    color:var(--muted);
+    margin-bottom:40px;
+    max-width:640px;
+    line-height:1.6;
+  }
+
+  .section-block{margin-bottom:46px;}
+  .section-block h2{
+    font-size:1.5rem;
+    color:var(--deep);
+    margin:0 0 16px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .section-block h2 .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;
+    background:var(--cream-2);
+    border:1px solid var(--line);
+    color:var(--mid);
+    padding:4px 9px;
+    border-radius:7px;
+    font-weight:600;
+  }
+  .section-block h3{
+    font-size:1.12rem;
+    color:var(--deep-2);
+    margin:26px 0 10px;
+  }
+  .section-block p{
+    line-height:1.85;
+    color:#2b2b26;
+    margin:0 0 16px;
+    font-size:0.99rem;
+  }
+  .section-block ul, .section-block ol{
+    line-height:1.85;
+    color:#2b2b26;
+    padding-left:22px;
+    margin:0 0 16px;
+  }
+  .section-block li{margin-bottom:6px;}
+
+  .pull{
+    border-left:3px solid var(--gold);
+    background:var(--cream-2);
+    padding:18px 22px;
+    border-radius:0 12px 12px 0;
+    font-style:italic;
+    color:var(--deep-2);
+    margin:24px 0;
+    font-size:0.98rem;
+    line-height:1.7;
+  }
+
+  .divider{
+    height:1px;
+    background:linear-gradient(90deg, var(--line), transparent);
+    margin:48px 0;
+  }
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+  .stat-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+  .stat-card .num{
+    font-family:'Amiri', serif;
+    font-size:2.1rem;
+    color:var(--deep);
+    font-weight:700;
+  }
+  .stat-card .lbl{font-size:0.8rem;color:var(--muted);margin-top:4px;}
+
+  .info-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px;
+    box-shadow:var(--shadow);
+  }
+
+  table.data{
+    width:100%;
+    border-collapse:collapse;
+    margin:18px 0 28px;
+    font-size:0.88rem;
+    background:var(--card);
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 1px 0 var(--line);
+  }
+  table.data th{
+    background:var(--deep);
+    color:var(--cream);
+    text-align:left;
+    padding:11px 14px;
+    font-weight:600;
+    font-size:0.76rem;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+  table.data td{
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    color:#2b2b26;
+  }
+  table.data tr:last-child td{border-bottom:none;}
+  table.data tr:nth-child(even) td{background:var(--cream-2);}
+  .scroll-table{overflow-x:auto;border-radius:14px;}
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--cream-2);
+    border:1px solid var(--line);
+    padding:5px 11px;
+    border-radius:20px;
+    font-size:0.76rem;
+    color:var(--deep-2);
+    font-weight:600;
+  }
+  .badge.gold{background:rgba(201,162,39,0.14);color:#8a6a16;border-color:rgba(201,162,39,0.3);}
+
+  .school-hero{
+    display:flex;
+    gap:24px;
+    align-items:center;
+    background:linear-gradient(135deg, var(--deep) 0%, var(--mid) 100%);
+    border-radius:24px;
+    padding:32px;
+    color:var(--cream);
+    margin-bottom:36px;
+    position:relative;
+    overflow:hidden;
+  }
+  .school-hero::after{
+    content:'';
+    position:absolute;
+    right:-60px;top:-60px;
+    width:220px;height:220px;
+    background:radial-gradient(circle, rgba(201,162,39,0.25), transparent 70%);
+  }
+  .school-hero img.sd-logo{
+    width:96px;height:96px;
+    object-fit:contain;
+    background:#fff;
+    border-radius:18px;
+    padding:10px;
+    flex-shrink:0;
+    box-shadow:0 10px 24px rgba(0,0,0,0.25);
+    position:relative;z-index:1;
+  }
+  .school-hero .htext{position:relative;z-index:1;}
+  .school-hero .htext h2{color:#fff;margin:0 0 6px;font-size:1.7rem;}
+  .school-hero .htext p{color:rgba(250,246,236,0.82);margin:0;font-size:0.92rem;line-height:1.6;}
+  .school-hero .chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .school-hero .chip{
+    background:rgba(255,255,255,0.12);
+    padding:5px 11px;
+    border-radius:20px;
+    font-size:0.74rem;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  .vm-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+
+  .photo-section{margin-bottom:44px;}
+  .photo-section .ph-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+  .photo-section .ph-head h3{margin:0;color:var(--deep);font-size:1.1rem;}
+  .photo-section .ph-head .ph-num{font-family:'JetBrains Mono', monospace;color:var(--gold);font-size:0.78rem;font-weight:700;}
+  .photo-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
+    gap:12px;
+  }
+  .photo-item{
+    border-radius:14px;
+    overflow:hidden;
+    aspect-ratio:4/3;
+    position:relative;
+    cursor:zoom-in;
+    box-shadow:0 6px 18px -8px rgba(11,61,46,0.3);
+    border:1px solid var(--line);
+  }
+  .photo-item img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease;}
+  .photo-item:hover img{transform:scale(1.06);}
+
+  #lightbox{
+    position:fixed;inset:0;background:rgba(8,20,15,0.92);
+    display:none;align-items:center;justify-content:center;
+    z-index:1000;padding:40px;
+    cursor:zoom-out;
+  }
+  #lightbox.show{display:flex;}
+  #lightbox img{max-width:90vw;max-height:88vh;border-radius:10px;box-shadow:0 30px 60px rgba(0,0,0,0.5);}
+
+  .timeline{position:relative;padding-left:28px;margin:20px 0;}
+  .timeline::before{
+    content:'';position:absolute;left:6px;top:4px;bottom:4px;width:2px;
+    background:linear-gradient(to bottom, var(--gold), var(--line));
+  }
+  .t-item{position:relative;margin-bottom:22px;}
+  .t-item::before{
+    content:'';position:absolute;left:-28px;top:4px;width:11px;height:11px;
+    border-radius:50%;background:var(--gold);border:2px solid var(--cream);
+    box-shadow:0 0 0 2px var(--gold);
+  }
+  .t-item .t-label{font-family:'JetBrains Mono', monospace;font-size:0.76rem;color:var(--mid);font-weight:700;}
+  .t-item p{margin:4px 0 0;}
+
+  .step-card{
+    display:flex;gap:18px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px;
+    margin-bottom:14px;
+  }
+  .step-card .step-no{
+    font-family:'Amiri', serif;
+    font-size:1.8rem;
+    color:var(--gold);
+    font-weight:700;
+    flex-shrink:0;
+    width:42px;
+  }
+  .step-card .step-body h4{margin:0 0 6px;color:var(--deep);font-size:1rem;}
+  .step-card .step-body p{margin:0;font-size:0.92rem;color:#3a3a32;line-height:1.7;}
+
+  .closing-quote{
+    text-align:center;
+    padding:50px 30px;
+    background:linear-gradient(135deg, var(--deep), var(--deep-2));
+    border-radius:24px;
+    color:var(--cream);
+    margin-top:30px;
+  }
+  .closing-quote p{
+    font-family:'Amiri', serif;
+    font-style:italic;
+    font-size:1.3rem;
+    line-height:1.7;
+    max-width:600px;
+    margin:0 auto 14px;
+  }
+  .closing-quote .sig{font-size:0.8rem;color:var(--gold-soft);font-family:'JetBrains Mono', monospace;}
+
+  .author-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0;}
+  .author-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;display:flex;align-items:center;gap:14px;
+  }
+  .author-avatar{
+    width:42px;height:42px;border-radius:50%;
+    background:linear-gradient(135deg, var(--gold), var(--deep));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:700;font-family:'Amiri',serif;font-size:1.05rem;
+    flex-shrink:0;
+  }
+  .author-card .a-name{font-weight:700;font-size:0.88rem;color:var(--deep);}
+  .author-card .a-nim{font-family:'JetBrains Mono', monospace;font-size:0.72rem;color:var(--muted);}
+
+  .cover-page{
+    background:linear-gradient(180deg, var(--deep) 0%, #06281d 100%);
+    min-height:100vh;
+    color:var(--cream);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:60px 40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .cover-page .pattern{
+    position:absolute;inset:0;
+    opacity:0.05;
+    background-image:radial-gradient(circle at 20% 20%, var(--gold) 0, transparent 2px),
+                      radial-gradient(circle at 80% 80%, var(--gold) 0, transparent 2px),
+                      radial-gradient(circle at 50% 50%, var(--gold) 0, transparent 2px);
+    background-size:60px 60px;
+  }
+  .cover-logos{display:flex;gap:24px;margin-bottom:36px;position:relative;z-index:1;}
+  .cover-logos img{width:100px;height:100px;object-fit:contain;background:#fff;border-radius:18px;padding:10px;box-shadow:var(--shadow);}
+  .cover-page .ck{font-family:'JetBrains Mono', monospace;letter-spacing:0.2em;text-transform:uppercase;font-size:0.8rem;color:var(--gold-soft);margin-bottom:18px;position:relative;z-index:1;}
+  .cover-page h1{font-size:3rem;line-height:1.2;max-width:760px;margin:0 0 14px;position:relative;z-index:1;}
+  .cover-page .csub{font-size:1.05rem;color:rgba(250,246,236,0.8);max-width:560px;margin-bottom:40px;position:relative;z-index:1;}
+  .scroll-cue{
+    position:relative;z-index:1;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    color:rgba(250,246,236,0.6);
+    font-size:0.78rem;
+    cursor:pointer;
+    margin-top:20px;
+  }
+  .scroll-cue .arrow{
+    width:26px;height:26px;border:1px solid rgba(250,246,236,0.4);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    animation:bounce 2s infinite;
+  }
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+
+  .mobile-bar{
+    display:none;
+    position:sticky;top:0;z-index:50;
+    background:var(--deep);
+    color:var(--cream);
+    padding:14px 18px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .mobile-bar img{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;}
+  .mobile-bar .mb-title{font-size:0.86rem;font-weight:600;}
+  .burger{
+    width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,0.1);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:4px;cursor:pointer;
+  }
+  .burger span{width:16px;height:2px;background:#fff;}
+
+  @media (max-width:980px){
+    .app{grid-template-columns:1fr;}
+    .mobile-bar{display:flex;}
+    .sidebar{
+      position:fixed;left:0;top:0;width:84%;max-width:320px;height:100vh;
+      transform:translateX(-100%);
+      transition:transform .35s ease;
+      z-index:200;
+      box-shadow:30px 0 60px rgba(0,0,0,0.3);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .sidebar-backdrop{
+      position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:150;
+      display:none;
+    }
+    .sidebar-backdrop.show{display:block;}
+    .page{padding:36px 22px 80px;}
+    .page h1.title{font-size:1.9rem;}
+    .folio{font-size:3.4rem;}
+    .grid-2, .vm-grid, .grid-3{grid-template-columns:1fr;}
+    .author-grid{grid-template-columns:1fr;}
+    .school-hero{flex-direction:column;text-align:center;}
+    .cover-page h1{font-size:2rem;}
+    .cover-logos img{width:72px;height:72px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-mark"></div>
+  <div class="loader-text">Menyiapkan laporan…</div>
+</div>
+
+<div id="lightbox"><img id="lightbox-img" src="" alt=""></div>
+
+<div class="sidebar-backdrop" id="backdrop"></div>
+
+<div class="mobile-bar">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img id="mb-logo" src="" alt="logo">
+    <span class="mb-title">Laporan Asistensi</span>
+  </div>
+  <div class="burger" id="burgerBtn"><span></span><span></span><span></span></div>
+</div>
+
+<div class="app">
+  <nav class="sidebar" id="sidebar">
+    <div class="brand">
+      <img id="brand-logo" src="" alt="UIN Sunan Kalijaga">
+      <div class="brand-text">
+        <strong>Asistensi Mengajar</strong>
+        SD Al-Islam Yogyakarta · MBKM 2026
+      </div>
+    </div>
+
+    <div class="nav-list" id="navList"></div>
+
+    <div class="nav-game" id="navGameBtn">
+      <div class="gtitle">🎲 Mainkan Ular Tangga</div>
+      <div class="gsub">Kuis mufradat Bahasa Arab interaktif</div>
+    </div>
+
+    <div class="sidebar-footer">
+      Pendidikan Bahasa Arab<br>
+      Fakultas Ilmu Tarbiyah dan Keguruan<br>
+      UIN Sunan Kalijaga Yogyakarta — 2026
+    </div>
+  </nav>
+
+  <main class="main" id="main"></main>
+</div>
+
+<script src="images_data.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
